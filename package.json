@@ -1,0 +1,71 @@
+{
+  "name": "dsh-prose-forge-tight",
+  "version": "0.1.1",
+  "description": "文风锻造·无空格 — 与 dsh-prose-forge 同一套规则，唯一区别是默认按「汉字与英文之间不留空格」检查。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "index.js",
+    "prompt.js",
+    "rules.js",
+    "analyze.js",
+    "typography.js",
+    "cordis.patch.yml",
+    "skills",
+    "locale",
+    "icon.svg",
+    "selftest.mjs",
+    "harness.mjs",
+    "measure.mjs",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "CHANGELOG.md",
+    "audit.mjs",
+    "PROMPTS.md",
+    "LISTING.md",
+    "REQUIRES.md",
+    "REGRESSION.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "selftest": "node selftest.mjs",
+    "harness": "node harness.mjs",
+    "measure": "node measure.mjs",
+    "audit": "node audit.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LGD-Haichao/dsh-prose-forge-tight.git"
+  },
+  "homepage": "https://github.com/LGD-Haichao/dsh-prose-forge-tight#readme",
+  "bugs": {
+    "url": "https://github.com/LGD-Haichao/dsh-prose-forge-tight/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "writing-style",
+    "humanizer",
+    "prose",
+    "document-writing",
+    "no-space",
+    "mixed-script"
+  ],
+  "license": "MIT"
+}

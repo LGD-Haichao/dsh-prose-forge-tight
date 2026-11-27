@@ -1,0 +1,7 @@
+# dsh-prose-forge-tight bundle patch：往 profile 花名册里插一行。
+# 三面挂载：一段常驻系统提示词、三个 agent 工具（prose_check_tight / prose_fix_tight / prose_rules_tight）、
+# 一个 skill provider（prose-forge-write-tight / prose-forge-doc-tight）。
+# 和 dsh-prose-forge 的区别只有一处：汉字与英文之间的空格默认算错，不再跳过那条检查。
+- insert:
+    - id: prose-forge-tight
+      name: 'dsh-prose-forge-tight'

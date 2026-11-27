@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Prose Forge Tight",
+    "description": "Always-on prose contract plus 20 checks for Chinese typography. This variant treats spaces between Chinese and Latin as errors and fixes them in place with prose_fix."
+  }
+}
