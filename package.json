@@ -1,6 +1,6 @@
 {
   "name": "dsh-prose-forge-tight",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "文风锻造·无空格 — 与 dsh-prose-forge 同一套规则，唯一区别是默认按「汉字与英文之间不留空格」检查。",
   "type": "module",
   "main": "index.js",
@@ -32,7 +32,8 @@
     "PROMPTS.md",
     "LISTING.md",
     "REQUIRES.md",
-    "REGRESSION.md"
+    "REGRESSION.md",
+    "scripts/check_quotes_font.py"
   ],
   "dsh": {
     "bundle": {
