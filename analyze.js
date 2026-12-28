@@ -348,28 +348,51 @@ export function maskText(text) {
     lineStarts.push(lineStarts[lineStarts.length - 1] + line.length + 1)
   }
   const lines = text.split('\n')
+  const captionHead = /^(?:图|表)\s*\d+(?:[-—.．]\d+)*(?:\s|：|:|、)/
   for (let i = 0; i < lines.length; i += 1) {
     const t = lines[i].trim()
     if (!t) continue
-    if (/^(?:图|表)\s*\d+(?:[-—.．]\d+)*(?:\s|：|:|、)/.test(t) && !/[。！？]/.test(t)) {
-      paint(lineStarts[i], lineStarts[i] + lines[i].length, false)
-    }
+    if (!captionHead.test(t)) continue
+    if (/[。！？]/.test(t)) continue
+    // 题注是名词短语。如果编号后面出现了动词（「图 1 是系统架构图」），
+    // 那是正文句子，不能当题注放过。
+    const rest = t.replace(captionHead, '')
+    if (FRAGMENT_PREDICATE.test(rest)) continue
+    paint(lineStarts[i], lineStarts[i] + lines[i].length, false)
   }
 
   // 参考文献整节不扫：条目是作者、书名、卷期和页码，不是散文。
-  // 从标题行扫到下一个井号标题或文件末尾。
+  // 找标题时要跳过围栏代码块里的「参考文献」，否则一个代码示例会让后面整篇失真。
   let refStart = -1
+  let fenceChar = ''
   for (let i = 0; i < lines.length; i += 1) {
     const t = lines[i].trim()
-    if (/^(?:#{1,6}\s*)?(?:[一二三四五六七八九十]+[、.．]\s*)?(?:参考文献|references)\s*[:：]?$/i.test(t)) {
+    const fence = /^(```+|~~~+)/.exec(t)
+    if (fence) {
+      if (!fenceChar) fenceChar = fence[1][0]
+      else if (fence[1][0] === fenceChar) fenceChar = ''
+      continue
+    }
+    if (fenceChar) continue
+    if (/^(?:#{1,6}\s*)?(?:[一二三四五六七八九十]+[、.．]\s*)?(?:\*\*)?(?:参考文献|references)(?:\*\*)?\s*[:：]?$/i.test(t)) {
       refStart = i
       break
     }
   }
   if (refStart >= 0) {
+    // 参考文献之后，中文编号标题、第X章、加粗标题、setext 下划线都算结束，
+    // 不能只认井号标题；阿拉伯数字开头的条目[1] 1. 不是标题，不停止。
     let refEnd = text.length
     for (let i = refStart + 1; i < lines.length; i += 1) {
-      if (/^#{1,6}[ \t]/.test(lines[i].trim())) {
+      const t = lines[i].trim()
+      if (!t) continue
+      if (
+        /^#{1,6}[ \t]/.test(t) ||
+        /^[一二三四五六七八九十百]+[、.．]/.test(t) ||
+        /^[（(][一二三四五六七八九十百]+[）)]/.test(t) ||
+        /^第[一二三四五六七八九十百\d]+[章节篇部分]/.test(t) ||
+        /^\*\*[^*]+\*\*[:：]?$/.test(t)
+      ) {
         refEnd = lineStarts[i]
         break
       }
@@ -386,8 +409,13 @@ export function maskText(text) {
     const trimmed = roleLine.trim()
     if (trimmed && /[：:]/.test(trimmed)) {
       const parts = trimmed.split(/[ \t\u3000]+/).filter(Boolean)
+      // 值要像身份信息：短、没有动词。像「作者：我认为这个结论需要再确认」这种
+      // 其实是在写正文，不能当署名行放过。
       if (parts.length > 0 && parts.every(part => rolePart.test(part))) {
-        paint(roleLineStart, roleLineStart + roleLine.length, false)
+        const value = trimmed.replace(/^(?:[ \t]*)(?:负责人|指导教师|指导老师|作者|姓名|学号|班级|学院|学校|专业|年级|部门|单位|职务|职称|日期|时间|电话|邮箱|地址|签名)[ \t]*[：:]/, '')
+        if (!FRAGMENT_PREDICATE.test(value) && value.length <= 20) {
+          paint(roleLineStart, roleLineStart + roleLine.length, false)
+        }
       }
     }
     roleLineStart += roleLine.length + 1
@@ -728,7 +756,9 @@ function headingLineIndexes(masked) {
     if (/^#{1,6}[ \t]/.test(t)) set.add(i)
     else if (/^[一二三四五六七八九十百]+[、.．]/.test(t)) set.add(i)
     else if (/^[（(][一二三四五六七八九十百]+[）)]/.test(t)) set.add(i)
-    else if (/^\d+(?:\.\d+)*[、.．]?[ \t]+\S/.test(t)) set.add(i)
+    // 只认「1.1 标题」这种带小数点的多级编号，且要求短、无句末标点。
+    // 「2024 年公司营收……」和「1. 一句话：……」都是正文或列表，不是标题。
+    else if (/^\d+(?:\.\d+){1,}[、.．]?[ \t]+\S/.test(t) && t.length <= 24 && !/[。！？]/.test(t)) set.add(i)
     else if (/^第[一二三四五六七八九十百\d]+[章节篇部分][\s：:、]/.test(t)) set.add(i)
     else if (/^(?:摘要|关键词|关键字|参考文献|致谢|附录|目录|Abstract|Key\s*words?|References)\s*[:：]?$/i.test(t)) set.add(i)
     else if (/^\*\*[^*]+\*\*[：:]?$/.test(t)) set.add(i)
