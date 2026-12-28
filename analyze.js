@@ -941,7 +941,7 @@ export function analyze(text, options = {}) {
     hits.sort((a, b) => a.index - b.index)
     hits.push(...fragmentHits(styleText, starts))
     hits.sort((a, b) => a.index - b.index)
-    const stats = computeStats(masked, codeChars)
+    const stats = computeStats(styleText, codeChars)
     // 排版体检也跳过标题行，长度保持相同，所以行列号不受影响。
     const headingLines = masked.split('\n')
     for (const idx of headingSet) headingLines[idx] = '\u00A0'.repeat(headingLines[idx].length)

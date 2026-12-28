@@ -329,6 +329,7 @@ const checks = [
   ['数字编号的列表不算标题', (analyze('1. 一句话：这个方案不可行。\n2. 另一条。', { mode: 'doc' }).hitCount ?? 0) === 1],
   ['文言标记内不报残句', (analyze('<!-- prose: wenyan -->\n落霞与孤鹜齐飞，秋水共长天一色。\n<!-- /prose: wenyan -->', { mode: 'doc' }).hitCount ?? 0) === 0],
   ['文言参数整篇不报', (analyze('落霞与孤鹜齐飞，秋水共长天一色。', { mode: 'doc', wenyan: true }).hitCount ?? 0) === 0],
+  ['文言不计入字数统计', (analyze('落霞与孤鹜齐飞，秋水共长天一色。', { mode: 'doc', wenyan: true }).stats?.units ?? -1) === 0],
   ['文言标记不豁免排版', (analyze('<!-- prose: wenyan -->\n共 3 个文件。\n<!-- /prose: wenyan -->', { mode: 'doc', typographySkip: [] }).typography.total ?? 0) === 1],
   ['文言标记外照常报', (analyze('<!-- prose: wenyan -->\n山不在高。\n<!-- /prose: wenyan -->\n\n落霞与孤鹜齐飞，秋水共长天一色。', { mode: 'doc' }).hitCount ?? 0) === 1],
   ['署名行被掩码保护', maskText('作者：张三').masked.includes('\u00A0') === true],
