@@ -249,6 +249,7 @@ function scanTool(config = {}) {
         path: { type: 'string', description: '要扫描的文件路径，与text二选一' },
         mode: { type: 'string', enum: ['auto', 'chat', 'doc'] },
         skip: { type: 'array', description: '本次跳过的检查项名' },
+        wenyan: { type: 'boolean', description: '整篇按文言口径：跳过文风与残句检查，排版体检照常' },
         limit: { type: 'integer' },
       },
     },
@@ -263,7 +264,7 @@ function scanTool(config = {}) {
         return { ok: false, error: '要么给text（文本），要么给path（文件路径）。' }
       }
       if (!filePath) {
-        return { ...analyze(args.text, { mode, limit, customRules: config.customRules, typographySkip: (Array.isArray(args.skip) ? args.skip : (config.typographySkip ?? [])) }), version: PLUGIN_VERSION }
+        return { ...analyze(args.text, { mode, limit, customRules: config.customRules, wenyan: args.wenyan === true, typographySkip: (Array.isArray(args.skip) ? args.skip : (config.typographySkip ?? [])) }), version: PLUGIN_VERSION }
       }
 
       let info
@@ -284,7 +285,7 @@ function scanTool(config = {}) {
       const raw = decodeText(buffer)
       if (raw.includes('\u0000')) return { ok: false, error: `看起来是二进制文件，跳过：${filePath}` }
 
-      const report = analyze(raw, { mode, limit, customRules: config.customRules, typographySkip: (Array.isArray(args.skip) ? args.skip : (config.typographySkip ?? [])) })
+      const report = analyze(raw, { mode, limit, customRules: config.customRules, wenyan: args.wenyan === true, typographySkip: (Array.isArray(args.skip) ? args.skip : (config.typographySkip ?? [])) })
       if (report.ok === false) return report
 
       return { ...report, path: filePath, bytes: info.size, audit: auditStructure(raw), version: PLUGIN_VERSION }

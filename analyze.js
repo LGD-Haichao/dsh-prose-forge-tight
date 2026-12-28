@@ -432,6 +432,28 @@ export function maskText(text) {
 }
 
 /**
+ * 文言豁免范围：<!-- prose: wenyan --> 与 <!-- /prose: wenyan --> 之间的正文。
+ * 标记本身是 HTML 注释，本来就会被掩掉，所以只返回内容区间。
+ * 没有闭合标记时，从开标记一直算到文件末尾。
+ */
+export function wenyanRanges(text) {
+  const ranges = []
+  const open = /<!--\s*(?:prose(?:-forge)?)\s*:\s*wenyan\s*-->/g
+  const close = /<!--\s*\/\s*(?:prose(?:-forge)?)\s*:\s*wenyan\s*-->/g
+  let match = open.exec(text)
+  while (match !== null) {
+    const start = match.index + match[0].length
+    close.lastIndex = start
+    const end = close.exec(text)
+    ranges.push([start, end ? end.index : text.length])
+    if (end) open.lastIndex = end.index + end[0].length
+    else break
+    match = open.exec(text)
+  }
+  return ranges
+}
+
+/**
  * 结构审计：读得出"读起来别扭"，但正则抓不到的那几件事。
  *
  * 四项：标题层级跳跃、空节、单段过长、表格太小。
@@ -863,6 +885,20 @@ export function analyze(text, options = {}) {
     // 代码、URL、短引文先掩掉：它们不受散文规则约束，但下标不能动，行列号才对得上。
     const { masked, codeChars } = maskText(source)
 
+    // 文言不走现代汉语的规则：标记圈起来的部分（或 wenyan 参数为 true 时的全文）
+    // 只对文风、残句、句长统计隐身，排版体检仍然照查。
+    let styleText = masked
+    const wenyanMarker = wenyanRanges(source)
+    if (wenyanMarker.length > 0 || options.wenyan === true) {
+      const chars = masked.split('')
+      const blank = (from, to) => {
+        for (let i = from; i < to; i += 1) if (chars[i] !== '\n') chars[i] = '\u00A0'
+      }
+      for (const [from, to] of wenyanMarker) blank(from, to)
+      if (options.wenyan === true) blank(0, chars.length)
+      styleText = chars.join('')
+    }
+
     const starts = buildLineStarts(source)
     const hits = []
     const custom = compileCustomRules(options.customRules)
@@ -871,7 +907,7 @@ export function analyze(text, options = {}) {
     for (const rule of allRules) {
       if (rule.modes && !rule.modes.includes(mode)) continue
       const re = new RegExp(rule.re.source, rule.re.flags)
-      let match = re.exec(masked)
+      let match = re.exec(styleText)
       let perRule = 0
       while (match !== null && perRule < 25) {
         const matched = match[0]
@@ -892,18 +928,18 @@ export function analyze(text, options = {}) {
         }
         // 零宽匹配保护
         if (re.lastIndex === match.index) re.lastIndex += 1
-        match = re.exec(masked)
+        match = re.exec(styleText)
       }
     }
 
     // 标题行不是句子：残句、排版都不查，只有「标题八股」这条专门为标题写的规则保留。
-    const headingSet = headingLineIndexes(masked)
+    const headingSet = headingLineIndexes(styleText)
     for (let i = hits.length - 1; i >= 0; i -= 1) {
       if (hits[i].rule !== 'heading-cliche' && headingSet.has(hits[i].line - 1)) hits.splice(i, 1)
     }
 
     hits.sort((a, b) => a.index - b.index)
-    hits.push(...fragmentHits(masked, starts))
+    hits.push(...fragmentHits(styleText, starts))
     hits.sort((a, b) => a.index - b.index)
     const stats = computeStats(masked, codeChars)
     // 排版体检也跳过标题行，长度保持相同，所以行列号不受影响。
