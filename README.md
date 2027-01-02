@@ -110,6 +110,15 @@ profile的 `cordis.patch.yml` 里这一段：
 
 插件不区分文言文与白话文。文言段落按现代汉语规则扫描，残句与句长等指标可能误报。实际使用中，文言文本大多会被工具自动翻译成流畅的白话文，因此不做专门豁免。
 
+## 点个Star
+
+用着顺手的话，欢迎到GitHub给仓库点个Star，也就是收藏、星标：
+
+- 原版：https://github.com/LGD-Haichao/dsh-prose-forge
+- tight版：https://github.com/LGD-Haichao/dsh-prose-forge-tight
+
+Star数多了，仓库更容易被搜到，也方便别人判断这个项目有没有在维护。
+
 ## 许可
 
 MIT。
